@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>코사 11차 망년회</title>
+<style>
+    body {
+        font-family: 'Apple SD Gothic Neo', sans-serif;
+        background: linear-gradient(135deg, #2b2a4a 0%, #3b2b5b 50%, #6b3b4a 100%), url('https://images.unsplash.com/photo-1517866952004-6f3e2a1a2a1b?q=80&w=2070&auto=format&fit=crop');
+        background-size: cover;
+        background-position: center;
+        color: #fff8ef;
+        text-align: center;
+        padding: 20px;
+    }
+
+    .container {
+        max-width: 520px;
+        margin: auto;
+        background: rgba(18,12,30,0.6);
+        padding: 20px;
+        border-radius: 14px;
+        box-shadow: 0 8px 30px rgba(10,8,20,0.6);
+        border: 1px solid rgba(255,255,255,0.04);
+    }
+
+    h1 { font-size: 24px; margin-bottom: 8px; color: #fff7ea; }
+    h2, h3 { color: #fff0d9; }
+
+    input[type="text"], input[type="password"] {
+        width: 92%;
+        padding: 12px;
+        border-radius: 8px;
+        border: none;
+        font-size: 16px;
+        margin-top: 10px;
+        background: rgba(255,255,255,0.06);
+        color: #fff8ef;
+    }
+
+    button {
+        width: 92%;
+        padding: 12px;
+        background: linear-gradient(90deg,#ffd6a5,#ffb4a2);
+        border: none;
+        border-radius: 10px;
+        font-size: 16px;
+        margin-top: 12px;
+        cursor: pointer;
+        color: #2a1a10;
+    }
+
+    .hidden { display: none; }
+
+    .dates label {
+        display: block;
+        text-align: left;
+        padding: 10px;
+        background: rgba(255,255,255,0.04);
+        margin: 6px 0;
+        border-radius: 8px;
+        color: #fffbe8;
+    }
+
+    .admin-box {
+        background: rgba(255,255,255,0.03);
+        padding: 14px;
+        border-radius: 10px;
+        margin-top: 18px;
+        color: #fff9ef;
+    }
+
+    .vote-card { margin:8px 0; padding:10px; background: rgba(255,255,255,0.03); border-radius:8px; text-align:left; }
+
+    @media(max-width:420px){
+      .container{padding:16px}
+      input[type="text"], button{width:100%}
+    }
+</style>
+</head>
+<body>
+<div class="container">
+    <h1>코사 11차 망년회</h1>
+
+    <!-- PAGE 1 -->
+    <div id="page1">
+        <h2>참석 의향이 있으신가요?</h2>
+        <button onclick="goAttend()">있다</button>
+        <button onclick="exitSite()">없다</button>
+    </div>
+
+    <!-- PAGE 1-2 NAME INPUT -->
+    <div id="pageName" class="hidden">
+        <h3>이름(세 글자 정자로) 입력</h3>
+        <input type="text" id="username" placeholder="예: 조은정" />
+        <button onclick="checkName()">확인</button>
+    </div>
+
+    <!-- PAGE 2 DATE SELECT -->
+    <div id="page2" class="hidden">
+        <h2>가능한 날짜를 모두 선택하세요</h2>
+        <p style="opacity:0.85; margin-bottom:12px;">평일 6pm~9pm &nbsp;&nbsp;|&nbsp;&nbsp; 주말 3pm~unk</p>
+
+        <div class="dates" id="dateList"></div>
+        <button onclick="submitDates()">제출</button>
+    </div>
+
+    <!-- PAGE 3 THANK YOU + ADMIN BUTTON -->
+    <div id="page3" class="hidden">
+        <h2>투표 감사합니다!</h2>
+        <p>참여해 주셔서 고마워요. 최종 결과는 관리자 공개 시 확인 가능합니다.</p>
+
+        <div class="admin-box">
+            <h3>관리자 전용</h3>
+            <p style="margin:6px 0; opacity:0.9">관리자 비밀번호 입력 후 결과 보기 (관리자만 비밀번호 입력 가능)</p>
+            <input type="password" id="adminPw" placeholder="관리자 비밀번호" />
+            <button onclick="adminLogin()">관리자 보기</button>
+        </div>
+    </div>
+
+    <!-- PAGE ADMIN -->
+    <div id="adminPage" class="hidden">
+        <h2>관리자 페이지</h2>
+        <h3>최다 득표 날짜</h3>
+        <div id="topDate" style="margin-bottom:12px;"></div>
+
+        <h3>투표자 목록</h3>
+        <div id="voteList"></div>
+    </div>
+</div>
+
+<script>
+const validNames = {
+    '김미진': 'go', '조은정': 'go', '박영인': 'go', '선주영': 'go', '이재석': 'go', '이하련': 'go', '정유희': 'go',
+    '김지혜': 'saudi', '방경희': 'saudi', '정다연': 'usa', '서보라': 'yeosu'
+};
+
+const dates = [
+    '12/19 금','12/20 토','12/21 일','12/22 월','12/23 화','12/26 수','12/27 목','12/28 금','12/29 토','12/30 일'
+];
+
+function goAttend() {
+    page1.style.display = 'none';
+    pageName.classList.remove('hidden');
+}
+
+function exitSite() {
+    alert('아쉽습니다 ㅠ 다음에 꼭 함께해요!');
+}
+
+function checkName() {
+    const name = username.value.trim();
+    if (!validNames[name]) return alert('명단에 없는 이름입니다!');
+
+    const type = validNames[name];
+
+    if (type === 'go') {
+        showPage2();
+    } else if (type === 'saudi') {
+        alert('앗 사우디에 사는 당신 ㅠ 마음으로 참석 감사합니다');
+    } else if (type === 'usa') {
+        alert('앗 미국에 사는 당신 ㅠ 마음으로 참석 감사합니다');
+    } else if (type === 'yeosu') {
+        const ok = confirm('앗 여수에 사는 당신 참석 가능합니까?');
+        if (ok) showPage2(); else alert('마음으로 참석 감사합니다');
+    }
+}
+
+function showPage2() {
+    pageName.classList.add('hidden');
+    page2.classList.remove('hidden');
+
+    // 날짜 체크박스 생성
+    dateList.innerHTML = dates.map(d => `
+        <label class='vote-card'><input type='checkbox' value='${d}'> ${d}</label>
+    `).join('');
+}
+
+function submitDates() {
+    const selected = [...document.querySelectorAll('#dateList input:checked')].map(x => x.value);
+    if (selected.length === 0) return alert('최소 1개는 선택해야 합니다!');
+
+    const name = username.value.trim();
+    const votes = JSON.parse(localStorage.getItem('votes') || '{}');
+    votes[name] = selected;
+    localStorage.setItem('votes', JSON.stringify(votes));
+
+    page2.classList.add('hidden');
+    page3.classList.remove('hidden');
+}
+
+function adminLogin() {
+    if (adminPw.value !== '1122') return alert('비밀번호가 틀렸습니다');
+    page3.classList.add('hidden');
+    adminPage.classList.remove('hidden');
+    showResults();
+}
+
+function showResults() {
+    const votes = JSON.parse(localStorage.getItem('votes') || '{}');
+    const count = {};
+    dates.forEach(d => count[d] = 0);
+    for (let name in votes) votes[name].forEach(date => count[date] = (count[date]||0)+1);
+
+    const sorted = Object.entries(count).sort((a,b)=>b[1]-a[1]);
+    const top = sorted.length ? sorted[0] : null;
+    topDate.innerHTML = top ? `${top[0]} (${top[1]}표)` : '아직 데이터 없음';
+
+    voteList.innerHTML = Object.entries(votes).map(([name, ds]) => `
+        <div class='vote-card'>
+            <strong>${name}</strong><br>날짜: ${ds.join(', ')}<br>
+            <button onclick="removeVote('${name}')">삭제</button>
+        </div>
+    `).join('');
+}
+
+function removeVote(name) {
+    if (!confirm(name + '님의 투표를 삭제하시겠습니까?')) return;
+    const votes = JSON.parse(localStorage.getItem('votes') || '{}');
+    delete votes[name];
+    localStorage.setItem('votes', JSON.stringify(votes));
+    showResults();
+}
+</script>
+</body>
+</html>
